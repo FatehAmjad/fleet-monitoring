@@ -1,0 +1,26 @@
+# secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.crt
+kubeconfig*
+*.kubeconfig
+
+# terraform (for later)
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# editor / OS / personal setup
+.DS_Store
+.idea/
+.vscode/
+.envrc
