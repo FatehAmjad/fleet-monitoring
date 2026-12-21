@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fleet-heartbeat
+  namespace: fleet-demo
+  labels:
+    app: fleet-heartbeat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fleet-heartbeat
+  template:
+    metadata:
+      labels:
+        app: fleet-heartbeat
+    spec:
+      containers:
+        - name: fleet-heartbeat
+          image: fleet-heartbeat:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 8000
+          env:
+            - name: TRUCK_COUNT
+              value: "10"
+            - name: SILENT_TRUCKS
+              value: ""
+            - name: FLEET_FILE
+              value: "/config/fleet.csv"
+          volumeMounts:
+            - name: fleet-config
+              mountPath: /config
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+      volumes:
+        - name: fleet-config
+          configMap:
+            name: fleet-config
+            optional: true

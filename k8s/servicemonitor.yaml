@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: fleet-heartbeat
+  namespace: fleet-demo
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: fleet-heartbeat
+  endpoints:
+    - port: metrics
+      interval: 15s

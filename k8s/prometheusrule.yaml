@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fleet-heartbeat-alerts
+  namespace: fleet-demo
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: fleet-heartbeat
+      rules:
+        - alert: TruckSilent
+          expr: (time() - truck_last_heartbeat_timestamp_seconds) > 120
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Truck {{ $labels.truck_id }} has gone silent"
+            description: "No heartbeat from {{ $labels.truck_id }} for over 2 minutes."
+        - alert: HeartbeatServiceDown
+          expr: up{job="fleet-heartbeat"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The heartbeat service is not being scraped"
+            description: "Prometheus cannot reach fleet-heartbeat."
